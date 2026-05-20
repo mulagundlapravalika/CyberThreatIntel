@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Cyber Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+background:#081425;
+color:white;
+font-family:Arial;
+}
+
+.card{
+display:inline-block;
+padding:20px;
+width:250px;
+background:#12203a;
+margin:10px;
+border-radius:15px;
+}
+
+table{
+width:100%;
+margin-top:20px;
+}
+
+th,td{
+padding:15px;
+}
+
+canvas{
+background:white;
+padding:20px;
+border-radius:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Cyber Threat Intelligence Dashboard</h1>
+
+<div class="card">
+<h2>Risk Score</h2>
+<h1 id="risk">{{risk_score}}%</h1>
+</div>
+
+<div class="card">
+<h2>Alerts</h2>
+<h1 id="alerts">{{alerts}}</h1>
+</div>
+
+<h2>Threat Feed</h2>
+
+<table>
+
+<tr>
+<th>Threat</th>
+<th>Risk</th>
+<th>Count</th>
+</tr>
+
+{% for t in threats %}
+
+<tr>
+
+<td>{{t.name}}</td>
+<td>{{t.risk}}</td>
+<td class="count">{{t.count}}</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+<br>
+
+<h2>Threat Activity</h2>
+
+<canvas id="graph"></canvas>
+
+<script>
+
+let chart=new Chart(
+
+document.getElementById("graph"),
+
+{
+
+type:"line",
+
+data:{
+
+labels:[
+"Phishing",
+"Ransomware",
+"Malware",
+"DDoS"
+],
+
+datasets:[{
+
+label:"Threat Activity",
+
+data:[120,80,65,42]
+
+}]
+
+}
+
+}
+
+);
+
+
+function update(){
+
+fetch("/get_data")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+document.getElementById("risk").innerHTML=
+data.risk_score+"%"
+
+document.getElementById("alerts").innerHTML=
+data.alerts
+
+let rows=
+document.querySelectorAll(".count")
+
+rows.forEach((r,i)=>{
+
+r.innerHTML=
+data.counts[i]
+
+})
+
+chart.data.datasets[0].data=
+data.counts
+
+chart.update()
+
+})
+
+}
+
+setInterval(update,3000)
+
+</script>
+
+</body>
+</html>
